@@ -24,7 +24,17 @@
 const express = require('express');
 const app = express();
 
-const config = require('./config.json');
+const config = {
+    PRODUCTION: {
+        clientId: process.env.EBAY_CLIENT_ID,
+        clientSecret: process.env.EBAY_CLIENT_SECRET,
+        devId: process.env.EBAY_DEV_ID,
+        redirectUri: process.env.EBAY_REDIRECT_URI,
+        baseUrl: 'api.ebay.com'
+    },
+    endpoint: process.env.EBAY_ENDPOINT_URL,
+    verificationToken: process.env.EBAY_VERIFICATION_TOKEN
+};
 const constants = require('../lib/constants');
 const EventNotificationSDK = require('../lib/index');
 
