@@ -44,21 +44,22 @@ const PORT = process.env.PORT || 8080;
 app.use(express.json());
 
 app.post('/webhook', (req, res) => {
+    const message = req.body;
+    const signature = req.headers[constants.X_EBAY_SIGNATURE];
+
+    // Conferma subito la ricezione a eBay
+    res.status(204).send();
+
+    // Verifica la firma dopo aver confermato la ricezione
     EventNotificationSDK.process(
-        req.body,
-        req.headers[constants.X_EBAY_SIGNATURE],
+        message,
+        signature,
         config,
         environment
     ).then((responseCode) => {
-        if (responseCode === constants.HTTP_STATUS_CODE.NO_CONTENT) {
-            console.log(`Message processed successfully for: \n- Topic: ${req.body.metadata.topic} \n- NotificationId: ${req.body.notification.notificationId}\n`);
-        } else if (responseCode === constants.HTTP_STATUS_CODE.PRECONDITION_FAILED) {
-            console.error(`Signature mismatch for: \n- Payload: ${JSON.stringify(req.body)} \n- Signature: ${req.headers[constants.X_EBAY_SIGNATURE]}\n`);
-        }
-        res.status(responseCode).send();
-    }).catch((ex) => {
-        console.error(`Signature validation processing failure: ${ex}\n`);
-        res.status(constants.HTTP_STATUS_CODE.INTERNAL_SERVER_ERROR).send();
+        console.log('Risultato verifica eBay:', responseCode);
+    }).catch((error) => {
+        console.error('Errore verifica notifica:', error.message);
     });
 });
 
